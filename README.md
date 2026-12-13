@@ -5,6 +5,7 @@ not yet tested. please note if you print this in plastic, it is not going to be 
 - no provisions for the sim card tray, because i don't ever use it
 - lanyard attachment on the left side, you may want to disable this if you're not right handed (line 61)
 - to be printed in 6061 aluminium
+- don't need the mid-side bumpers? put // at the beginning of lines 154 and 155 before rendering
 - parts needed: 2pcs M2 x 3 mm countersunk machine screws
 - tools needed: M2 tap, T6 torx driver (or whichever type your screws are)
 
