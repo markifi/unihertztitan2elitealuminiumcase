@@ -1,7 +1,7 @@
 # unihertztitan2elitealuminiumcase
 aluminium case for the unihertz titan 2 elite phone to be 3d printed
 
-not yet tested. please note if you test print this in plastic, it is not going to be a functional case, just something to test. this assembly needs M2 tapped holes which will only be sturdy enough in aluminium, titanium, steel, or magnesium.
+not yet tested. please note if you print this in plastic, it is not going to be a functional case, just something to test. this assembly needs M2 tapped holes which will only be sturdy enough in aluminium, titanium, steel, or magnesium.
 - no provisions for the sim card tray, because i don't ever use it
 - lanyard attachment on the left side, you may want to disable this if you're not right handed
 - to be printed in 6061 aluminium
