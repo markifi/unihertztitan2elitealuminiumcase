@@ -54,8 +54,15 @@ btn_z     = T_body/2;  // ASSUMED centred in thickness - measure this!
 usb_size     = [12.5, 6.5];   // room for a cable overmould
 speaker_x    = 21;            // centre, from the left
 speaker_size = [13, 3];
-speaker_face = "top";      // [bottom, top]
+speaker_face = "top";         // [bottom, top]
 ir_size      = [8, 4];
+
+/* [Lanyard tunnels - side rails, just below the cap] */
+lanyard_side = "both";     // [both, left, right, none]  as seen from the screen
+lanyard_y    = 96.5;       // tunnel centre, from the bottom
+lanyard_d    = 2.5;        // tunnel diameter
+lanyard_skin = 2.0;        // outer sidewall that keeps the cord in
+lan_z        = [0.4, 10.3];  // swell extent through the thickness
 
 /* [Shell] */
 wall        = 1.7;
@@ -148,6 +155,44 @@ module bottom_and_mid_bumpers() {
     bumper(m_r);   fairing(m_r, [xr, right_mid_y - 8], [xr, right_mid_y + 8]);
 }
 module top_bumpers() { bumper(c_tl); bumper(c_tr); }
+
+// ---------------- lanyard tunnels ----------------
+// A channel along the side rail, under a swell that fades into the wall.
+// The cord enters and leaves where the swell tapers away.
+lan_x = -wall - 0.3 - lanyard_d/2;   // tunnel centreline (left side)
+
+module lan_sides() {
+    if (lanyard_side == "both" || lanyard_side == "left") children();
+    if (lanyard_side == "both" || lanyard_side == "right")
+        translate([W, 0, 0]) mirror([1,0,0]) children();
+}
+module lan_plan() {
+    hull() {
+        for (s = [-1,1]) {
+            translate([lan_x, lanyard_y + s*4.5])
+                circle(r = lanyard_d/2 + lanyard_skin, $fn = 48);
+            translate([-wall + 0.93, lanyard_y + s*11.5]) circle(r = 0.9);
+        }
+    }
+}
+// extruded in thin steps to round the front and back edges
+module lanyard_swell() {
+    f = 2.4;  n = 14;
+    lan_sides() for (i = [0:n]) {
+        a  = 90*i/n;
+        dz = f*(1 - cos(a));
+        prism(lan_z[0] + dz, lan_z[1] - dz) offset(r = -f*(1 - sin(a))) lan_plan();
+    }
+}
+module lan_ball(x, y) { translate([x, y, btn_z]) sphere(d = lanyard_d, $fn = 28); }
+module lanyard_hole() {
+    lan_sides() for (s = [-1,1]) {
+        hull() { lan_ball(lan_x, lanyard_y); lan_ball(lan_x, lanyard_y + s*5.5); }
+        // run-outs angle away from the rail
+        hull() { lan_ball(lan_x, lanyard_y + s*5.5);
+                 lan_ball(lan_x - 3.5, lanyard_y + s*14); }
+    }
+}
 
 // ---------------- rear topology web ----------------
 function bez(a, c, b, t) = a*(1-t)*(1-t) + c*2*t*(1-t) + b*t*t;
@@ -268,6 +313,49 @@ module tongues2d(grow = 0) {
     }
 }
 
+// Reinforced joint.  Screw tabs are thick at the root and thin at the tip,
+// so the cap still slides straight on.
+root_t = 2.7;   tab_t = 1.9;      // tab thickness: at root / at the screw
+deep   = -crest;                  // deepest point allowed: the camera guard
+module along_x() { translate([-10, 0, 0]) rotate([90,0,90]) linear_extrude(W + 20) children(); }
+module tongues(c = 0) {           // c = clearance for the pockets in the cap
+    intersection() {
+        prism(-root_t - 1, c > 0 ? 0.01 : 0) tongues2d(c);
+        along_x() offset(delta = c) polygon([
+            [rail_top - 3, 1], [rail_top - 3, -root_t], [rail_top, -root_t],
+            [rail_top + 2, -tab_t], [rail_top + 20, -tab_t], [rail_top + 20, 1]]);
+    }
+}
+// slab from z = deep to 0 with a stepped, rounded rear edge
+module rear_slab(r = 1.2, n = 8) {
+    for (i = [0:n]) {
+        a = 90*i/n;
+        prism(deep + r*(1 - cos(a)), 0) offset(r = -r*(1 - sin(a))) children();
+    }
+}
+// rail ends: ramp from the normal back thickness up to full depth
+module rail_bosses() {
+    intersection() {
+        rear_slab() difference() {
+            intersection() {
+                offset(r = -0.23) outline2d();
+                translate([-5, rail_top - 18]) square([W + 10, 24]);
+            }
+            translate([slot_x0, 0]) square([slot_x1 - slot_x0, H + 20]);
+        }
+        along_x() polygon([
+            [rail_top - 16, 0], [rail_top - 16, z_back + 0.03], [rail_top - 8, deep],
+            [rail_top + 8, deep], [rail_top + 8, 0]]);
+    }
+}
+// cap: one full-depth plate tying both screw ears to the top wall
+module cap_plate() {
+    intersection() {
+        rear_slab() offset(r = -0.23) outline2d();
+        translate([-5, rail_top, -10]) cube([W + 10, 30, 20]);
+    }
+}
+
 // ---------------- front / cavity ----------------
 screen_from = keyboard_clears_lips ? kb_length + 3 : H + 50;
 
@@ -354,21 +442,23 @@ module body() {
         intersection() {
             union() {
                 difference() {
-                    union() { outer_solid(); bottom_and_mid_bumpers(); }
+                    union() { outer_solid(); bottom_and_mid_bumpers(); lanyard_swell(); }
                     back_openings();
                 }
                 guard();
+                rail_bosses();
             }
             translate([-20, -20, -20]) cube([W + 40, rail_top + 20, 60]);
         }
         body_cavity();
         bump_slot(H + 20);
+        lanyard_hole();
 
         for (b = right_buttons) button_cut( 1, b[0], b[1]);
         for (b = left_buttons)  button_cut(-1, b[0], b[1]);
 
-        side_void(-1, 16, 48);   side_void(-1, 89, 106);
-        side_void( 1, 15, 31);   side_void( 1, 69, 106);
+        side_void(-1, 16, 48);   // solid wall behind the tunnels
+        side_void( 1, 15, 31);   side_void( 1, 69, 85);
 
         port(W/2, 0, -1, usb_size[0], usb_size[1]);
         if (speaker_face == "bottom")
@@ -376,9 +466,9 @@ module body() {
     }
     // cap tongues (lie flat against the phone's back)
     difference() {
-        prism(z_back, 0) tongues2d();
-        for (s = screw_pos) translate([s[0], s[1], z_back - 1])
-            cylinder(d = 1.6, h = wall + 2);      // tap M2 after printing
+        tongues();
+        for (s = screw_pos) translate([s[0], s[1], -root_t - 1])
+            cylinder(d = 1.6, h = root_t + 2);    // tap M2 after printing
     }
 }
 
@@ -397,6 +487,7 @@ module cap() {
                 }
                 translate([-20, rail_top, -20]) cube([W + 40, 60, 60]);
             }
+            cap_plate();
             // rear bridge: closes the camera guard above the bump
             hull() for (x = [slot_x0 + 1, slot_x1 - 1])
                 rod([x, H - 4.8], 2.0, -mid, -0.3, 0.9);
@@ -408,14 +499,13 @@ module cap() {
         prism(T_screen - 1, 30) offset(r = -lip_overlap) cavity2d();
         // clear the bump
         prism(z_back - 6, 0.02) slot2d(slot_ytop);
-        // lightening window in the rear bridge
-        prism(z_back - 6, 1) rrect(W/2 - 17, H - 2.4, W/2 + 17, H - 0.6, 0.85);
         // tongue pockets and M2 countersunk screws
-        prism(z_back - eps, 0.01) tongues2d(0.1);
+        tongues(0.1);
         for (s = screw_pos) translate([s[0], s[1], 0]) {
-            translate([0,0,zb0 - 3])    cylinder(d = 4.0, h = 3 + eps);
-            translate([0,0,zb0])        cylinder(d1 = 4.0, d2 = 2.2, h = 1.0);
-            translate([0,0,zb0 + 1 - eps]) cylinder(d = 2.2, h = z_back - zb0);
+            // M2x3 countersunk, head top 3.2 behind the phone
+            translate([0,0,-10])       cylinder(d = 4.2, h = 6.8 + eps);
+            translate([0,0,-3.2])      cylinder(d1 = 4.0, d2 = 2.2, h = 0.9);
+            translate([0,0,-2.3 - eps]) cylinder(d = 2.2, h = 1);
         }
         port(W/2, H, 1, ir_size[0], ir_size[1]);             // IR blaster
         if (speaker_face == "top")
