@@ -58,10 +58,10 @@ speaker_face = "top";         // [bottom, top]
 ir_size      = [8, 4];
 
 /* [Lanyard tunnels - side rails, just below the cap] */
-lanyard_side = "both";     // [both, left, right, none]  as seen from the screen
-lanyard_y    = 96.5;       // tunnel centre, from the bottom
-lanyard_d    = 2.5;        // tunnel diameter
-lanyard_skin = 2.0;        // outer sidewall that keeps the cord in
+lanyard_side = "left";     // [both, left, right, none]  as seen from the screen
+lanyard_y    = 99;       // tunnel centre, from the bottom
+lanyard_d    = 2.2;        // tunnel diameter
+lanyard_skin = 1.7;        // outer sidewall that keeps the cord in
 lan_z        = [0.4, 10.3];  // swell extent through the thickness
 
 /* [Shell] */
@@ -210,10 +210,10 @@ hub = [W/2, 43];
 
 module web2d() {
     // round D-pad hub
-    difference() { translate(hub) circle(r = 12.5); translate(hub) circle(r = 8.2); }
-    translate(hub) circle(r = 3.6);
+    difference() { translate(hub) circle(r = 13); translate(hub) circle(r = 8); }
+/*    translate(hub) circle(r = 3.6);
     for (a = [45:90:315]) strut(hub, hub + 5*[cos(a), sin(a)],
-                                hub + 10*[cos(a), sin(a)], 2.4, 2, 2.4, 4);
+    hub + 10*[cos(a), sin(a)], 2.4, 2, 2.4, 4);*/
     // main load paths: hub -> six bumpers and the guard roots
     strut(hub + [-8,-8], [16,27], [3,3],      5.5, 3.2, 7);
     strut(hub + [ 8,-8], [59,27], [W-3,3],    5.5, 3.2, 7);
@@ -227,11 +227,11 @@ module web2d() {
     strut([57.7,24.6], [52,14],  [48,0],   3.4, 2.2, 4.0);
     strut([17.5,24.6], [10,30],  [0,30],   3.0, 2.0, 3.8);
     strut([57.7,24.6], [65,30],  [W,28],   3.0, 2.0, 3.8);
-    strut([14.4,52.2], [8,64],   [0,74],   3.0, 2.0, 3.8);
-    strut([60.7,45.3], [66,62],  [W,70],   3.0, 2.0, 3.8);
+    strut([14.4,52.2], [8,70],   [0,74],   3.0, 2.0, 3.8);
+    strut([60.7,45.3], [66,58],  [W,70],   3.0, 2.0, 3.8);
     // cross tie carrying three "F-keys", a nod to the Recorder's front panel
     strut([20.5,68], [W/2,71.5], [54.5,68], 2.6, 2.2, 2.6);
-    for (dx = [-11, 0, 11]) fkey(W/2 + dx, 69.6, 8.4, 5.4);
+//    for (dx = [-11, 0, 11]) fkey(W/2 + dx, 69.6, 8.4, 5.4);
 }
 module fkey(x, y, w, h) {
     translate([x, y]) difference() {
@@ -243,7 +243,7 @@ module fkey(x, y, w, h) {
 // openings in the back plate; the closing operation fillets every junction
 module holes2d(f = 1.8) {
     // tiny eyes inside the F-keys (too small for the fillet pass)
-    for (dx = [-11, 0, 11]) translate([W/2 + dx, 69.6])
+    //for (dx = [-11, 0, 11]) translate([W/2 + dx, 69.6])
         hull() for (s = [-1.5,1.5]) translate([s,0]) circle(d = 2.0);
     offset(r = f) offset(r = -f) difference() {
         intersection() {
@@ -253,6 +253,7 @@ module holes2d(f = 1.8) {
         web2d();
     }
 }
+
 
 // cut: exact at the inner face, flaring softly toward the outside
 module back_openings() {
@@ -458,7 +459,7 @@ module body() {
         for (b = left_buttons)  button_cut(-1, b[0], b[1]);
 
         side_void(-1, 16, 48);   // solid wall behind the tunnels
-        side_void( 1, 15, 31);   side_void( 1, 69, 85);
+        side_void( 1, 15, 31);   side_void( 1, 69, 100);
 
         port(W/2, 0, -1, usb_size[0], usb_size[1]);
         if (speaker_face == "bottom")
