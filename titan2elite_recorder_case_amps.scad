@@ -225,8 +225,10 @@ module amps_bosses() {
 }
 module amps_holes() {
     for (sx = [-1,1], sy = [-1,1])
-        translate([hub[0] + sx*amps[0]/2, hub[1] + sy*amps[1]/2, -7])
-            cylinder(d = 4.2, h = 7.5, $fn = 32);    // M5 tap drill, tap after printing
+        translate([hub[0] + sx*amps[0]/2, hub[1] + sy*amps[1]/2, -7]) {
+            cylinder(d = 4.5, h = 7.5, $fn = 32);                      // M5 clearance, through
+            translate([0, 0, 3.5]) cylinder(d = 8, h = 4.7, $fn = 48);  // head pocket, floor at z = -3.5
+        }
 }
 
 module web2d() {difference() {union() {
@@ -266,17 +268,9 @@ module fkey(x, y, w, h) {
 
 // openings in the back plate; the closing operation fillets every junction
 module holes2d(f = 1.8) {
-    // tiny eyes inside the F-keys (too small for the fillet pass)
-    //for (dx = [-11, 0, 11]) translate([W/2 + dx, 69.6])
-        hull() for (s = [-1.5,1.5]) translate([s,0]) circle(d = 2.0);
-    offset(r = f) offset(r = -f) difference() {
-        intersection() {
-            offset(r = -2.6) cavity2d();
-            translate([-5,-5]) square([W + 10, slot_y0 - 3.4 + 5]);
-        }
-        web2d();
+    translate(hub) circle(r = amps_cut);
     }
-}
+
 
 
 // cut: exact at the inner face, flaring softly toward the outside
