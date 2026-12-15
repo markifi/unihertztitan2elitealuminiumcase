@@ -266,10 +266,17 @@ module fkey(x, y, w, h) {
     }
 }
 
-// openings in the back plate; the closing operation fillets every junction
+// Edam holes: [x, y, radius], generated once (fixed seed) so they never change
+edam = [
+    [14.1, 14.1, 6.0], [47.7, 14.5, 6.0], [62.1, 15.7, 5.0], [31.5, 16.7, 7.0],
+    [41.7, 24.2, 2.2], [61.1, 43.6, 6.0], [14.4, 43.7, 6.0], [44.5, 61.0, 2.2],
+    [29.6, 61.4, 2.2], [63.2, 66.5, 2.2], [50.4, 72.8, 7.0], [15.5, 73.3, 7.0],
+    [33.2, 73.4, 7.0], [63.6, 76.9, 3.5]
+];
 module holes2d(f = 1.8) {
     translate(hub) circle(r = amps_cut);
-    }
+    for (h = edam) translate([h[0], h[1]]) circle(r = h[2], $fn = 48);
+}
 
 
 
@@ -434,7 +441,10 @@ module side_void(side, y0, y1) {
     translate([side < 0 ? -7 : W - 1, 0, 0]) rotate([90,0,90])
         linear_extrude(8) void2d(y0, y1);
 }
-
+// Warren-truss window through an end wall: bottom (y = 0) or top (y = H)
+module end_void(top, x0, x1) {
+    translate([0, top ? H + 7 : 1, 0]) rotate([90, 0, 0]) linear_extrude(8) void2d(x0, x1);
+}
 // ---------------- end-face ports ----------------
 module end_slot(x, y, w, h, r) {
     translate([x, y, btn_z]) rotate([90,0,0])
@@ -480,7 +490,7 @@ module body() {
 
         side_void(-1, 16, 48);   // solid wall behind the tunnels
         side_void( 1, 15, 31);   side_void( 1, 69, 100);
-
+        end_void(false, 10, 28);   end_void(false, 47, 65);
         port(W/2, 0, -1, usb_size[0], usb_size[1]);
         if (speaker_face == "bottom")
             port(speaker_x, 0, -1, speaker_size[0], speaker_size[1]);
@@ -524,6 +534,7 @@ module cap() {
         prism(z_back - 6, 0.02) slot2d(slot_ytop);
         // tongue pockets and M2 countersunk screws
         tongues(0.1);
+                end_void(true, 45.5, 57.5);
         for (s = screw_pos) translate([s[0], s[1], 0]) {
             // M2x3 countersunk, head top 3.2 behind the phone
             translate([0,0,-10])       cylinder(d = 4.2, h = 6.8 + eps);
