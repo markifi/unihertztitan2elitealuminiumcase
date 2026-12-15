@@ -193,7 +193,15 @@ module lanyard_hole() {
                  lan_ball(lan_x - 3.5, lanyard_y + s*14); }
     }
 }
+// pin holes through the lanyard swell, along X, for tapping later
+lan_pin_y = 4;      // holes sit at lanyard_y +/- this, so 8 mm apart
+lan_pin_d = 1.9;
 
+module lanyard_pin_holes() {
+    lan_sides() for (s = [-1, 1])
+        translate([-10, lanyard_y + s*lan_pin_y, btn_z])
+            rotate([0, 90, 0]) cylinder(d = lan_pin_d, h = 11, $fn = 32);
+}
 // ---------------- rear topology web ----------------
 function bez(a, c, b, t) = a*(1-t)*(1-t) + c*2*t*(1-t) + b*t*t;
 
@@ -464,6 +472,8 @@ module body() {
         port(W/2, 0, -1, usb_size[0], usb_size[1]);
         if (speaker_face == "bottom")
             port(speaker_x, 0, -1, speaker_size[0], speaker_size[1]);
+            lanyard_hole();
+            lanyard_pin_holes();
     }
     // cap tongues (lie flat against the phone's back)
     difference() {
