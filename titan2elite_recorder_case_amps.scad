@@ -206,11 +206,13 @@ module lanyard_pin_holes() {
 function bez(a, c, b, t) = a*(1-t)*(1-t) + c*2*t*(1-t) + b*t*t;
 
 // curved strut: start, control, end, width at start / middle / end
+strut_k = 1.5;   // strut width multiplier (1 = original case)
+
 module strut(a, c, b, w0, wm, w1, n = 10) {
     for (i = [0:n-1]) hull() for (k = [i, i+1]) {
         t = k/n;
         translate(bez(a, c, b, t))
-            circle(d = bez(w0, 2*wm - (w0+w1)/2, w1, t), $fn = 20);
+            circle(d = strut_k*bez(w0, 2*wm - (w0+w1)/2, w1, t), $fn = 20);
     }
 }
 
@@ -268,18 +270,17 @@ module fkey(x, y, w, h) {
     }
 }
 
-// Edam holes: [x, y, radius], generated once (fixed seed) so they never change
-edam = [
-    [14.1, 14.1, 6.0], [47.7, 14.5, 6.0], /*[62.1, 15.7, 5.0],*/ [31.5, 16.7, 7.0],
-    [41.7, 24.2, 2.2], /*[61.1, 43.6, 6.0], */[14.4, 43.7, 6.0], [44.5, 61.0, 2.2],
-    [29.6, 61.4, 2.2], [63.2, 66.5, 2.2], [50.4, 72.8, 7.0], [15.5, 73.3, 7.0],
-    [33.2, 73.4, 7.0], [63.6, 76.9, 3.5]
-];
+// openings in the back plate; the closing operation fillets every junction
 module holes2d(f = 1.8) {
-    translate(hub) circle(r = amps_cut);
-    for (h = edam) translate([h[0], h[1]]) circle(r = h[2], $fn = 48);
+    offset(r = f) offset(r = -f) difference() {
+        intersection() {
+            offset(r = -2.6) cavity2d();
+            translate([-5,-5]) square([W + 10, slot_y0 - 3.4 + 5]);
+        }
+        web2d();
+    }
+    translate(hub) circle(r = amps_cut);   // centre cutout
 }
-
 
 
 // cut: exact at the inner face, flaring softly toward the outside
