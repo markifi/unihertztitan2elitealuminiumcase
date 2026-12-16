@@ -220,15 +220,17 @@ amps_cut = 14;
 
 module amps_bosses() {
     for (sx = [-1,1], sy = [-1,1])
-        translate([hub[0] + sx*amps[0]/2, hub[1] + sy*amps[1]/2, -6.5])
-            cylinder(d = 11, h = 5.3, $fn = 48);
+        translate([hub[0] + sx*amps[0]/2, hub[1] + sy*amps[1]/2, 0]) {
+            translate([0, 0, -6.5]) cylinder(d = 11, h = 1.5, $fn = 48);                // straight tip
+            translate([0, 0, -5.0]) cylinder(d1 = 11, d2 = 16.8, h = 3.8, $fn = 48);    // taper into the plate
+        }
 }
 module amps_holes() {
     for (sx = [-1,1], sy = [-1,1])
         translate([hub[0] + sx*amps[0]/2, hub[1] + sy*amps[1]/2, -7]) {
             cylinder(d = 4.5, h = 7.5, $fn = 32);                      // M5 clearance, through
-            translate([0, 0, 3.5]) cylinder(d = 8, h = 4.7, $fn = 48);  // head pocket, floor at z = -3.5
-        }
+            translate([0, 0, 3.5]) cylinder(d = 8/cos(30), h = 4.7, $fn = 6);  // hex pocket, 8.0 across flats: clears a round M4 head or holds an M4 nut
+            }
 }
 
 module web2d() {difference() {union() {
@@ -268,8 +270,8 @@ module fkey(x, y, w, h) {
 
 // Edam holes: [x, y, radius], generated once (fixed seed) so they never change
 edam = [
-    [14.1, 14.1, 6.0], [47.7, 14.5, 6.0], [62.1, 15.7, 5.0], [31.5, 16.7, 7.0],
-    [41.7, 24.2, 2.2], [61.1, 43.6, 6.0], [14.4, 43.7, 6.0], [44.5, 61.0, 2.2],
+    [14.1, 14.1, 6.0], [47.7, 14.5, 6.0], /*[62.1, 15.7, 5.0],*/ [31.5, 16.7, 7.0],
+    [41.7, 24.2, 2.2], /*[61.1, 43.6, 6.0], */[14.4, 43.7, 6.0], [44.5, 61.0, 2.2],
     [29.6, 61.4, 2.2], [63.2, 66.5, 2.2], [50.4, 72.8, 7.0], [15.5, 73.3, 7.0],
     [33.2, 73.4, 7.0], [63.6, 76.9, 3.5]
 ];
