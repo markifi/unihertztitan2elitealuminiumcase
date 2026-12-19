@@ -15,7 +15,8 @@ to get STL files, in openSCAD, press F6, wait for it to render, press F7
 - attachment mounting pattern standard (AMPS) handlebar mount version for motorcycle use, also not tested this adds about 4 € to your print cost
 
 <img width="1148" height="914" alt="image" src="https://github.com/user-attachments/assets/d40d60e8-3507-4668-83bb-e0ac89364260" />
-<img width="1048" height="914" alt="plastic version" src="https://github.com/user-attachments/assets/b8f6812e-5029-47ad-b828-d000b905f982" />
+<img width="1048" height="914" alt="metal version" src="https://github.com/user-attachments/assets/836e9444-a87e-4a95-85c0-e1fe24561c58" />
+
 
 
 
