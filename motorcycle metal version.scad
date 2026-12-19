@@ -223,8 +223,8 @@ amps_cut = 14;
 module amps_bosses() {
     for (sx = [-1,1], sy = [-1,1])
         translate([hub[0] + sx*amps[0]/2, hub[1] + sy*amps[1]/2, 0]) {
-            translate([0, 0, -6.5]) cylinder(d = 11, h = 1.5, $fn = 48);                // straight tip
-            translate([0, 0, -5.0]) cylinder(d1 = 11, d2 = 16.8, h = 3.8, $fn = 48);    // taper into the plate
+            translate([0, 0, -6.5]) cylinder(d = 11, h = 3.5, $fn = 48);                // straight tip
+            translate([0, 0, -3.0]) cylinder(d1 = 11, d2 = 15, h = 1.8, $fn = 48);    // taper into the plate
         }
 }
 module amps_holes() {
@@ -237,7 +237,7 @@ module amps_holes() {
 
 module web2d() {difference() {union() {
     // round D-pad hub
-    translate(hub) rrect(-24.5, -20.5, 24.5, 20.5, 5);
+    translate(hub) rrect(-25.5, -21.5, 26, 22, 4);
 /*    translate(hub) circle(r = 3.6);
     for (a = [45:90:315]) strut(hub, hub + 5*[cos(a), sin(a)],
     hub + 10*[cos(a), sin(a)], 2.4, 2, 2.4, 4);*/
