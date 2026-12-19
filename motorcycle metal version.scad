@@ -223,8 +223,8 @@ amps_cut = 14;
 module amps_bosses() {
     for (sx = [-1,1], sy = [-1,1])
         translate([hub[0] + sx*amps[0]/2, hub[1] + sy*amps[1]/2, 0]) {
-            translate([0, 0, -6.5]) cylinder(d = 11, h = 3.5, $fn = 48);                // straight tip
-            translate([0, 0, -3.0]) cylinder(d1 = 11, d2 = 15, h = 1.8, $fn = 48);    // taper into the plate
+            translate([0, 0, -5]) cylinder(d = 13, h = 2, $fn = 48);                // straight tip
+            translate([0, 0, -3.0]) cylinder(d1 = 13, d2 = 15, h = 2, $fn = 48);    // taper into the plate
         }
 }
 module amps_holes() {
