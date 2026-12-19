@@ -2,6 +2,7 @@
 aluminium case for the unihertz titan 2 elite phone to be 3d printed
 
 not yet tested. 
+to get STL files, in openSCAD, press F6, wait for it to render, press F7
 
 - the phone slides in from the top
 - no provisions for the sim card tray, because i don't ever use it
