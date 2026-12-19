@@ -11,7 +11,7 @@
 // =====================================================================
 
 /* [Output] */
-part       = "assembly";   // [assembly, body, cap, print]
+part       = "print";   // [assembly, body, cap, print]
 show_phone = false;        // translucent phone mock-up (preview only)
 
 /* [Phone / cavity] */
@@ -65,7 +65,7 @@ lanyard_skin = 1.7;        // outer sidewall that keeps the cord in
 lan_z        = [0.4, 10.3];  // swell extent through the thickness
 
 /* [Shell] */
-wall        = 1.7;
+wall        = 2;
 lip_overlap = 1.2;    // front lip reach over the phone face
 lip_t       = 1.5;    // side lip thickness
 edge_r      = 1.9;    // outer edge rounding
@@ -210,7 +210,7 @@ module strut(a, c, b, w0, wm, w1, n = 10) {
     for (i = [0:n-1]) hull() for (k = [i, i+1]) {
         t = k/n;
         translate(bez(a, c, b, t))
-            circle(d = bez(w0, 2*wm - (w0+w1)/2, w1, t), $fn = 20);
+            circle(d = bez(w0, 3*wm - (w0+w1)/2, w1, t), $fn = 20);
     }
 }
 
@@ -252,7 +252,7 @@ module fkey(x, y, w, h) {
 module holes2d(f = 1.8) {
     // tiny eyes inside the F-keys (too small for the fillet pass)
     //for (dx = [-11, 0, 11]) translate([W/2 + dx, 69.6])
-        hull() for (s = [-1.5,1.5]) translate([s,0]) circle(d = 2.0);
+    //    hull() for (s = [-1.5,1.5]) translate([s,0]) circle(d = 2.0);
     offset(r = f) offset(r = -f) difference() {
         intersection() {
             offset(r = -2.6) cavity2d();

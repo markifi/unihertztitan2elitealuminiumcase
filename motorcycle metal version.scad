@@ -11,7 +11,7 @@
 // =====================================================================
 
 /* [Output] */
-part       = "assembly";   // [assembly, body, cap, print]
+part       = "print";   // [assembly, body, cap, print]
 show_phone = false;        // translucent phone mock-up (preview only)
 
 /* [Phone / cavity] */
