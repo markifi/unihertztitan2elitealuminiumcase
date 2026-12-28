@@ -44,8 +44,8 @@ lamp   = [W - 14.5,  19.5, 6];
 sensor = [W - 14.5,  28,   1.5];
 
 /* [Buttons - "left/right" as seen from the screen] */
-right_buttons = [[40.7, 9], [60, 12]];   // [centre from bottom, length]
-left_buttons  = [[76.8, 20]];
+right_buttons = [[41.7, 9], [61, 12]];   // [centre from bottom, length]
+left_buttons  = [[77.8, 20]];
 btn_w     = 4;
 btn_proud = 0.5;
 btn_z     = T_body/2;  // ASSUMED centred in thickness - measure this!
