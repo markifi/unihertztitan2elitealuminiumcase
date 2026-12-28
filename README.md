@@ -16,9 +16,4 @@ to get STL files, in openSCAD, press F6, wait for it to render, press F7
 
 <img width="800" height="1019" alt="metal version" src="https://github.com/user-attachments/assets/6984bc88-b0d8-4575-826c-7734ccf2b3b8" />
 <img width="800" height="1019" alt="plastic version" src="https://github.com/user-attachments/assets/c7d8e50a-0ae0-483d-8a2f-edc3ff705b3f" />
-
-
-
-
-
-
+<img width="800" height="1019" alt="motorcycle metal version" src="https://github.com/user-attachments/assets/0929794e-0d1b-47c8-a88d-0afbcebd5d6f" />
