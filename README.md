@@ -16,7 +16,10 @@ to get STL files, in openSCAD, press F6, wait for it to render, press F7
 - don't want the back openings at all? delete line 486
 
 <img width="1148" height="914" alt="image" src="https://github.com/user-attachments/assets/d40d60e8-3507-4668-83bb-e0ac89364260" />
-<img width="1048" height="914" alt="metal version" src="https://github.com/user-attachments/assets/836e9444-a87e-4a95-85c0-e1fe24561c58" />
+<img width="800" height="1019" alt="metal version" src="https://github.com/user-attachments/assets/6984bc88-b0d8-4575-826c-7734ccf2b3b8" />
+<img width="800" height="1019" alt="plastic version" src="https://github.com/user-attachments/assets/c7d8e50a-0ae0-483d-8a2f-edc3ff705b3f" />
+
+
 
 
 
