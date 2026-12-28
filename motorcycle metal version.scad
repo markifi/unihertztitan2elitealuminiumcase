@@ -4,14 +4,14 @@
 //  topology-style rear web with a round D-pad hub.
 //
 //  Two printed parts:  BODY (phone slides in from the top)
-//                      CAP  (closes the top, 2 x M2x3 countersunk)
+//                      CAP  (closes the top, 2 x M2x4 countersunk)
 //
 //  Axes (looking at the SCREEN):  X = left -> right,  Y = bottom -> top,
 //  Z = back -> front.  Z = 0 is the phone's rear face. Units: mm.
 // =====================================================================
 
 /* [Output] */
-part       = "print";   // [assembly, body, cap, print]
+part       = "assembly";   // [assembly, body, cap, print]
 show_phone = false;        // translucent phone mock-up (preview only)
 
 /* [Phone / cavity] */
@@ -479,6 +479,7 @@ module body() {
                 }
                 guard();
                 rail_bosses();
+                cap_ramp();
                 amps_bosses();
             }
             translate([-20, -20, -20]) cube([W + 40, rail_top + 20, 60]);
@@ -507,7 +508,22 @@ module body() {
             cylinder(d = 1.6, h = root_t + 2);    // tap M2 after printing
     }
 }
-
+// blends the body rails into the thicker cap
+module cap_ramp(L = 8, rise = 0.9) {
+    k = rise / L;
+    // shear: 0 at rail_top - L, full rise at rail_top
+    multmatrix([[1,  0, 0, 0],
+                [0,  1, 0, 0],
+                [0, -k, 1, k*(rail_top - L)]])
+        rear_slab() difference() {
+            intersection() {
+                offset(r = -0.23) outline2d();
+                // overruns both ends so rear_slab's rounding doesn't leave a groove
+                translate([-5, rail_top - L - 2]) square([W + 10, L + 6]);
+            }
+            translate([slot_x0, 0]) square([slot_x1 - slot_x0, H + 20]);
+        }
+}
 // =====================================================================
 //  CAP
 // =====================================================================
@@ -524,6 +540,7 @@ module cap() {
                 translate([-20, rail_top, -20]) cube([W + 40, 60, 60]);
             }
             cap_plate();
+            translate([0, 0, -0.9]) cap_plate();
             // rear bridge: closes the camera guard above the bump
             hull() for (x = [slot_x0 + 1, slot_x1 - 1])
                 rod([x, H - 4.8], 2.0, -mid, -0.3, 0.9);
@@ -534,15 +551,16 @@ module cap() {
         prism(0, T_screen) cavity2d();
         prism(T_screen - 1, 30) offset(r = -lip_overlap) cavity2d();
         // clear the bump
+        bump_slot(slot_ytop - 1.2);
         prism(z_back - 6, 0.02) slot2d(slot_ytop);
         // tongue pockets and M2 countersunk screws
         tongues(0.1);
                 end_void(true, 45.5, 57.5);
         for (s = screw_pos) translate([s[0], s[1], 0]) {
-            // M2x3 countersunk, head top 3.2 behind the phone
-            translate([0,0,-10])       cylinder(d = 4.2, h = 6.8 + eps);
-            translate([0,0,-3.2])      cylinder(d1 = 4.0, d2 = 2.2, h = 0.9);
-            translate([0,0,-2.3 - eps]) cylinder(d = 2.2, h = 1);
+            // M2x4 countersunk,
+                        translate([0,0,-10])                cylinder(d = 4.2, h = 6.8 - 0.9 + eps);
+            translate([0,0,-3.2 - 0.9])      cylinder(d1 = 4.0, d2 = 2.2, h = 0.9);
+            translate([0,0,-2.3 - 0.9 - eps]) cylinder(d = 2.2, h = 1 + 0.9);
         }
         port(W/2, H, 1, ir_size[0], ir_size[1]);             // IR blaster
         if (speaker_face == "top")

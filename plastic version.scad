@@ -11,7 +11,7 @@
 // =====================================================================
 
 /* [Output] */
-part       = "print";   // [assembly, body, cap, print]
+part       = "assembly";   // [assembly, body, cap, print]
 show_phone = false;        // translucent phone mock-up (preview only)
 
 /* [Phone / cavity] */
@@ -487,6 +487,7 @@ module body() {
                 }
                 guard();
                 rail_bosses();
+                cap_ramp();
             }
             translate([-20, -20, -20]) cube([W + 40, rail_top + 20, 60]);
         }
@@ -510,7 +511,22 @@ module body() {
     tongues();
     snap_hooks();
 }
-
+// blends the body rails into the thicker cap
+module cap_ramp(L = 8, rise = 0.9) {
+    k = rise / L;
+    // shear: 0 at rail_top - L, full rise at rail_top
+    multmatrix([[1,  0, 0, 0],
+                [0,  1, 0, 0],
+                [0, -k, 1, k*(rail_top - L)]])
+        rear_slab() difference() {
+            intersection() {
+                offset(r = -0.23) outline2d();
+                // overruns both ends so rear_slab's rounding doesn't leave a groove
+                translate([-5, rail_top - L - 2]) square([W + 10, L + 6]);
+            }
+            translate([slot_x0, 0]) square([slot_x1 - slot_x0, H + 20]);
+        }
+}
 // =====================================================================
 //  CAP
 // =====================================================================
@@ -527,6 +543,7 @@ module cap() {
                 translate([-20, rail_top, -20]) cube([W + 40, 60, 60]);
             }
             cap_plate();
+            translate([0, 0, -0.9]) cap_plate();
             // rear bridge: closes the camera guard above the bump
             hull() for (x = [slot_x0 + 1, slot_x1 - 1])
                 rod([x, H - 4.8], 2.0, -mid, -0.3, 0.9);
@@ -537,6 +554,7 @@ module cap() {
         prism(0, T_screen) cavity2d();
         prism(T_screen - 1, 30) offset(r = -lip_overlap) cavity2d();
         // clear the bump
+        bump_slot(slot_ytop - 1.2);
         prism(z_back - 6, 0.02) slot2d(slot_ytop);
         // tongue pockets and snap windows for the body hooks
         tongues(0.1);
