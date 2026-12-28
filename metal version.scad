@@ -71,6 +71,7 @@ lip_t       = 1.5;    // side lip thickness
 edge_r      = 1.9;    // outer edge rounding
 bumper_d    = 8;
 bumper_proud= 1.5;
+mid_bumpers = false;  // they would interrupt the side truss
 right_mid_y = 49.25;  // true middle (59) collides with the 54..66 button
 left_mid_y  = 59;
 glass_guard = 0.7;    // guard crest height above the camera glass
@@ -151,8 +152,10 @@ yb = -wall + 0.95;  yt = H + wall - 0.95;
 module bottom_and_mid_bumpers() {
     bumper(c_bl);  fairing(c_bl, [xl, 15], [15, yb]);
     bumper(c_br);  fairing(c_br, [xr, 15], [W - 15, yb]);
+    if (mid_bumpers) {
     bumper(m_l);   fairing(m_l, [xl, left_mid_y - 9],  [xl, left_mid_y + 9]);
     bumper(m_r);   fairing(m_r, [xr, right_mid_y - 8], [xr, right_mid_y + 8]);
+    }
 }
 module top_bumpers() { bumper(c_tl); bumper(c_tr); }
 
@@ -408,21 +411,38 @@ module side_slot(x, yc, len, h, r) {
         rrect(-len/2, -h/2, len/2, h/2, min(r, h/2 - 0.05));
 }
 
-// ---------------- side-wall skeleton (Warren-truss voids) ----------------
-module void2d(y0, y1, z0 = 1.8, z1 = 9.0) {
-    n = max(1, round((y1 - y0)/13));
-    p = (y1 - y0)/n;
-    offset(r = 1.4) offset(r = -1.4) difference() {
-        rrect(y0, z0, y1, z1, 3.4);
-        for (i = [0:n-1]) hull() {
-            translate([y0 + i*p + p*(i%2==0 ? 0.3 : 0.7), z0 - 1]) circle(d = 1.8);
-            translate([y0 + i*p + p*(i%2==0 ? 0.7 : 0.3), z1 + 1]) circle(d = 1.8);
+// ---------------- continuous Warren truss ----------------
+// Each diagonal is [centre, run]; they alternate / \ / \ along the face.
+// Positions are chosen by hand so buttons and ports fall between them.
+truss_z0 = 1.0;   truss_z1 = 9.7;   strut_w = 1.8;
+mic_x    = undef;   // mic hole on the BOTTOM face, mm from the left: MEASURE
+
+left_diags   = [[22,7], [32,7], [42,7], [52,7], [63,7]];
+right_diags  = [[22,7], [32.6,7], [50.6,5], [71.2,7], [80.5,7], [89,7], [98,7]];
+bottom_diags = [[17,7], [26,6], [49.2,6], [58,7]];
+top_diags    = [[30.55,3], [46.5,7], [56.5,7]];
+
+module truss2d(a, b, diags) {
+    offset(r = 1.2) offset(r = -1.2) difference() {
+        rrect(a, truss_z0, b, truss_z1, 3);
+        for (i = [0:len(diags)-1]) {
+            c = diags[i][0];
+            k = (i % 2 == 0 ? 1 : -1) * diags[i][1]/2;
+            hull() {
+                translate([c - k, truss_z0 - 1]) circle(d = strut_w);
+                translate([c + k, truss_z1 + 1]) circle(d = strut_w);
+            }
         }
     }
 }
-module side_void(side, y0, y1) {
+module side_truss(side, a, b, diags) {
     translate([side < 0 ? -7 : W - 1, 0, 0]) rotate([90,0,90])
-        linear_extrude(8) void2d(y0, y1);
+        linear_extrude(8) truss2d(a, b, diags);
+}
+// y_hi = the larger Y end of the cut
+module end_truss(y_hi, a, b, diags) {
+    translate([0, y_hi, 0]) rotate([90,0,0])
+        linear_extrude(8) truss2d(a, b, diags);
 }
 
 // ---------------- end-face ports ----------------
@@ -467,8 +487,10 @@ module body() {
         for (b = right_buttons) button_cut( 1, b[0], b[1]);
         for (b = left_buttons)  button_cut(-1, b[0], b[1]);
 
-        side_void(-1, 16, 48);   // solid wall behind the tunnels
-        side_void( 1, 15, 31);   side_void( 1, 69, 100);
+        side_truss(-1, 14, 89, left_diags);     // stops at the lanyard swell
+        side_truss( 1, 14, 106, right_diags);
+        end_truss(1, 12, W - 12,                // bottom face
+            [for (d = bottom_diags) if (is_undef(mic_x) || abs(d[0] - mic_x) > 4) d]);
 
         port(W/2, 0, -1, usb_size[0], usb_size[1]);
         if (speaker_face == "bottom")
@@ -502,6 +524,15 @@ module cap_ramp(L = 8, rise = 0.9) {
 // =====================================================================
 //  CAP
 // =====================================================================
+// ---------------- cap weight relief ----------------
+// Pocket opened from the phone side; the outside contour is unchanged.
+relief_skin = 2;     // material left at the back and at the top end
+relief_side = 9.2;   // solid at each side, around the joint
+module cap_relief()
+    prism(deep - 0.9 + relief_skin, 0.02)
+        rrect(relief_side, slot_ytop - 2,
+              W - relief_side, H + wall - 0.23 - relief_skin, 1.5);
+
 module cap() {
     difference() {
         union() {
@@ -525,6 +556,7 @@ module cap() {
         // phone space, lip at exact screen height
         prism(0, T_screen) cavity2d();
         prism(T_screen - 1, 30) offset(r = -lip_overlap) cavity2d();
+        cap_relief();
         // clear the bump
         bump_slot(slot_ytop - 1.2);
         prism(z_back - 6, 0.02) slot2d(slot_ytop);
@@ -536,6 +568,7 @@ module cap() {
             translate([0,0,-3.2 - 0.9])      cylinder(d1 = 4.0, d2 = 2.2, h = 0.9);
             translate([0,0,-2.3 - 0.9 - eps]) cylinder(d = 2.2, h = 1 + 0.9);
         }
+        end_truss(H + 7, 10, W - 10, top_diags);
         port(W/2, H, 1, ir_size[0], ir_size[1]);             // IR blaster
         if (speaker_face == "top")
             port(speaker_x, H, 1, speaker_size[0], speaker_size[1]);
