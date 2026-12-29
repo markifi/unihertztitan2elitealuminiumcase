@@ -233,7 +233,7 @@ module amps_bosses() {
 module amps_holes() {
     for (sx = [-1,1], sy = [-1,1])
         translate([hub[0] + sx*amps[0]/2, hub[1] + sy*amps[1]/2, -7]) {
-            cylinder(d = 4.5, h = 7.5, $fn = 32);                      // M5 clearance, through
+            cylinder(d = 4.5, h = 7.5, $fn = 32);                      // M4 clearance, through
             translate([0, 0, 3.5]) cylinder(d = 7.2/cos(30), h = 4.7, $fn = 6);  // hex pocket for M4 nut, 7.2 across flats
             }
 }
