@@ -2,7 +2,7 @@
 aluminium case for the unihertz titan 2 elite phone to be 3d printed
 
 not yet tested. 
-to get STL files, in openSCAD, press F6, wait for it to render, press F7 or:
+to get STL files, in openSCAD, press F6, wait for it to render, press F7 to export the file. if you prefer a command that would be:
 ```bash
 for f in *.scad; do [ -e "$f" ] && openscad -o "${f\%.scad}.stl" "$f"; done
 ```
