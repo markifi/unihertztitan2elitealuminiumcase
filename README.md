@@ -8,7 +8,8 @@ for f in *.scad; do [ -e "$f" ] && openscad -o "${f\%.scad}.stl" "$f"; done
 ```
 or
 ```powershell
-Get-ChildItem *.scad | ForEach-Object { & "C:\Program Files\OpenSCAD (Nightly)\openscad.exe" -o "$($_.BaseName).stl" $_.FullName }```
+Get-ChildItem *.scad | ForEach-Object { & "C:\Program Files\OpenSCAD (Nightly)\openscad.exe" -o "$($_.BaseName).stl" $_.FullName }
+```
 
 - the phone slides in from the top
 - no provisions for the sim card tray, because i don't ever use it
