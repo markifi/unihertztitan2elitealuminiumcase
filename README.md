@@ -2,7 +2,14 @@
 aluminium case for the unihertz titan 2 elite phone to be 3d printed
 
 not yet tested. 
-to get STL files, in openSCAD, press F6, wait for it to render, press F7
+to get STL files, in openSCAD, press F6, wait for it to render, press F7 or:
+```bash
+for f in *.scad; do [ -e "$f" ] && openscad -o "${f\%.scad}.stl" "$f"; done
+```
+or
+```powershell
+Get-ChildItem *.scad | ForEach-Object { "C:\Program Files\OpenSCAD\openscad.exe" -o "$($_.BaseName).stl" $_.FullName }
+```
 
 - the phone slides in from the top
 - no provisions for the sim card tray, because i don't ever use it
