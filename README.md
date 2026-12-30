@@ -23,4 +23,4 @@ Get-ChildItem *.scad | ForEach-Object { & "C:\Program Files\OpenSCAD (Nightly)\o
 
 <img width="800" height="1019" alt="metal version" src="https://github.com/user-attachments/assets/6984bc88-b0d8-4575-826c-7734ccf2b3b8" />
 <img width="800" height="1019" alt="motorcycle metal version" src="https://github.com/user-attachments/assets/0929794e-0d1b-47c8-a88d-0afbcebd5d6f" />
-<img width="1201" height="950" alt="viewstl-scene (2)" src="https://github.com/user-attachments/assets/cb8c8f55-9c9b-42f6-94f6-1bc4cce3eb39" />
+<img width="1201" height="950" alt="viewstl-scene (3)" src="https://github.com/user-attachments/assets/95d2a505-f94f-4f05-a16a-d6ff8820d595" />
