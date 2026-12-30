@@ -15,7 +15,7 @@ Get-ChildItem *.scad | ForEach-Object { & "C:\Program Files\OpenSCAD (Nightly)\o
 - this is meant to be a protective case without wasting material on parts which don't need protecting
 - lanyard attachment on the left side, you may want to disable this if you're not right handed (line 61)
 - to be printed in 6061 aluminium
-- parts needed: 2pcs M2 x 4 mm countersunk machine screws, thread locker (metal version)
+- parts needed: 2pcs M2 x 4 mm countersunk machine screws, thread locker
 - tools needed: M2 tap, T6 torx driver (or whichever type your screws are)
 - attachment mounting pattern standard (AMPS) handlebar mount version for motorcycle use, also not tested this adds about 4 € to your print cost
 - don't want the back openings at all? delete line 475
