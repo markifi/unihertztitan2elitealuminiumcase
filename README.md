@@ -21,6 +21,6 @@ Get-ChildItem *.scad | ForEach-Object { & "C:\Program Files\OpenSCAD (Nightly)\o
 - attachment mounting pattern standard (AMPS) handlebar mount version for motorcycle use, also not tested this adds about 4 € to your print cost
 - don't want the back openings at all? delete line 475
 
-<img width="1201" height="950" alt="regular (2)" src="https://github.com/user-attachments/assets/fbe7c089-04c3-4a83-9b7c-d9bd19977291" />
+<img width="1201" height="950" alt="regular (4)" src="https://github.com/user-attachments/assets/23a3453c-f688-487c-98ec-eaff4ddbc436" />
 
 <img width="1201" height="950" alt="viewstl-scene (3)" src="https://github.com/user-attachments/assets/95d2a505-f94f-4f05-a16a-d6ff8820d595" />
